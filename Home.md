@@ -157,3 +157,31 @@ defmodule SKUUpdater do
     end
   end
 end
+
+
+defmodule CsvUpdater do
+  def update(csv_path, field_name) do
+    csv = File.read(csv_path)
+    rows = csv |> CSV.decode
+    updates = rows |> Enum.map(fn [ancestor_code, value] -> {ancestor_code, %{field_name => value}} end)
+    Repo.transaction(fn ->
+      updates |> Enum.each(fn {ancestor_code, attrs} ->
+        sku = Sku.find_by_ancestor_code(ancestor_code)
+        sku
+        |> Map.put(:attrs, attrs)
+        |> Sku.update()
+        if is_binary(field_name) do
+          sku_id = sku.id
+          case field_name do
+            "containerLoadingCbm" ->
+              ordering_base_info = OrderingBaseInformation.find_by_sku_id(sku_id)
+              ordering_base_info
+              |> Map.put(:container_loading_cbm, value)
+              |> OrderingBaseInformation.update()
+            _ -> # handle other field names
+          end
+        end
+      end)
+    end)
+  end
+end
