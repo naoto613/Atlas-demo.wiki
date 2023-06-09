@@ -29,13 +29,6 @@
 </template>
 
 
-
-
-
-
-
-
-
 <script setup lang="ts">
 import { formatDate } from '@/libs'
 import { PurchaseMailType } from '@/models'
@@ -53,6 +46,10 @@ const selectedPurchaseMail = (changeObj: PurchaseMailType) => {
   purchaseMailRef.value = changeObj
 }
 </script>
+
+
+
+
 
 
 <template>
