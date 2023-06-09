@@ -1,3 +1,4 @@
+
 <template>
   <div class="card mb-3">
     <div class="card-header">メール一覧</div>
@@ -26,6 +27,14 @@
     />
   </div>
 </template>
+
+
+
+
+
+
+
+
 
 <script setup lang="ts">
 import { formatDate } from '@/libs'
