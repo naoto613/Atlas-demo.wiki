@@ -5,28 +5,32 @@
       <a
         v-for="(item, index) in purchaseMails"
         :key="index"
-        v-b-modal.purchase-mail-modal
         class="list-group-item list-group-item-action"
         @click="selectedPurchaseMail(item)"
       >
-        <div class="d-flex w-100 _justify-content-between align-items-center">
+        <div class="d-flex w-100 justify-content-between align-items-center">
           <span class="me-auto">{{ item.title }}</span>
           <small>{{ formatDate(item.updatedDate) }}</small>
           <i
             class="oi oi-chevron-right mx-3"
             title="chevron-right"
             aria-hidden="true"
-          />
+          ></i>
         </div>
       </a>
     </div>
-    <purchase-mail v-if="purchaseMailRef" :purchase-mail="purchaseMailRef" />
+    <purchase-mail-modal
+      v-if="purchaseMailRef"
+      :purchase-mail="purchaseMailRef"
+      @close-modal="purchaseMailRef = null"
+    />
   </div>
 </template>
+
 <script setup lang="ts">
 import { formatDate } from '@/libs'
 import { PurchaseMailType } from '@/models'
-import { PurchaseMail } from '@/shared'
+import { ref } from 'vue'
 
 interface Props {
   purchaseMails: PurchaseMailType[] | null | undefined
@@ -34,7 +38,7 @@ interface Props {
 
 defineProps<Props>()
 
-const purchaseMailRef = ref<PurchaseMailType>()
+const purchaseMailRef = ref<PurchaseMailType | null>(null)
 
 const selectedPurchaseMail = (changeObj: PurchaseMailType) => {
   purchaseMailRef.value = changeObj
@@ -42,40 +46,45 @@ const selectedPurchaseMail = (changeObj: PurchaseMailType) => {
 </script>
 
 
-vue3で書かれた上記のcomponentから以下のcomponentを呼び出しているが、v-b-modalを使わない書き方に変えたい。できますか？
-
 <template>
   <b-modal
-    id="purchase-mail-modal"
-    :ok-only="true"
+    v-model="showModal"
     title="メール詳細"
     ok-title="戻る"
     ok-variant="secondary"
     size="lg"
+    @hide="closeModal"
   >
     <div class="card">
       <div class="card-header d-flex align-items-center">
-        <span>{{ purchaseMail.title }}</span>
+        <span>{{ purchaseMail?.title }}</span>
         <small class="ms-auto">
-          {{
-            purchaseMail?.updatedDate && formatDate(purchaseMail.updatedDate)
-          }}
+          {{ purchaseMail?.updatedDate && formatDate(purchaseMail.updatedDate) }}
         </small>
       </div>
       <div class="card-body">
-        <pre>{{ purchaseMail.body }}</pre>
+        <pre>{{ purchaseMail?.body }}</pre>
       </div>
     </div>
   </b-modal>
 </template>
+
 <script setup lang="ts">
 import { BModal } from 'bootstrap-vue-next'
 import { formatDate } from '@/libs'
-import { PurchaseMailType } from '~/models/purchase-detail/purchase-detail.model'
+import { PurchaseMailType } from '@/models'
+import { defineProps, ref } from 'vue'
 
 interface Props {
   purchaseMail: PurchaseMailType
 }
 
 defineProps<Props>()
+
+const showModal = ref(false)
+
+const closeModal = () => {
+  showModal.value = false
+  emit('close-modal')
+}
 </script>
